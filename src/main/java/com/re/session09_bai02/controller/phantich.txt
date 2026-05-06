@@ -1,0 +1,13 @@
+Phần 1 – Phân tích logic
+Tại sao if (guestName == null) vô dụng?
+Luồng chạy khi khách mới vào lần đầu:
+Trình duyệt gửi GET /home
+→ Không có cookie "guest_name" (vì chưa mua hàng lần nào)
+→ Spring MVC cố bind @CookieValue("guest_name") vào tham số
+→ Cookie không tồn tại → Spring ném MissingRequestCookieException NGAY LẬP TỨC
+→ Trả về 400 Bad Request ❌
+→ Code bên trong hàm CHƯA BAO GIỜ được chạy tới
+
+Kết luận: @CookieValue mặc định có thuộc tính required = true.
+Spring chặn request ngay tại tầng binding tham số, trước khi bước vào thân hàm.
+Vì vậy dòng if (guestName == null) không bao giờ được thực thi trong trường hợp cookie chưa tồn tại — nó chỉ có thể chạy nếu cookie tồn tại nhưng có giá trị rỗng.
